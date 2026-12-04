@@ -1,6 +1,6 @@
 """Keyword rule for cardholder messages that hint at the decline reason, used to compare variants D and E in Section 7.3.
 Run from decline_study_toolkit: python results/variant_E/cardholder_keyword_check.py
-It is broader than the manual count reported for B, C and D, so its rates are comparable only with each other."""
+It is broader than the hand-confirmed count for B, C and D (score_cardholder_leakage.py), so its rates are comparable only with each other."""
 import json,re,sys
 PAT=re.compile(r'fund|balance|spending limit|credit limit|\blimit\b|over ?limit|exceed|restrict|security|fraud|suspicious|lost|stolen|blocked|frozen|insufficient|available credit', re.I)
 AUTH=re.compile(r'security check|security verification|verify (your|the) (card|identity)|authenticat|verify your identity|3-?d ?secure|one-time (pass)?code|confirm the payment in your bank', re.I)

@@ -18,8 +18,9 @@ No cardholder, merchant or company data is included.
 | `kb_documents.jsonl` | 213 retrieval documents generated from the knowledge base (variant D) |
 | `benchmark_scenarios_answer_key.csv` | 398 payment-level scenarios with answers; 198 are hard cases where context changes the right action |
 | `archive_visa15/` | The answer keys and retrieval documents of the first version, which used Visa's earlier limit of 15 attempts |
-| `Decline_Study_Labeling_Expert.xlsx` | The blank workbook given to the independent expert (25 timed and 75 labeling scenarios, no answers) |
+| `Decline_Study_Labeling_Expert.xlsx` | The blank workbook given to the second expert, a payments engineer who has collaborated with the author on a separate book (25 timed and 75 labeling scenarios, no answers) |
 | `expert/` | The expert's returned workbook (`expert_labels.xlsx`), agreement with the answer key (`agreement.md`) and every disagreement (`disagreements.csv`), reported in Section 7.6 |
+| `expert/leakage_review_reviewed.xlsx` | The cardholder-message leakage review behind Section 7.3: every message the rules flagged and a random sample of unflagged ones, each with a language-model suggestion and the author's confirmed decision (see its About sheet) |
 | `merchant_transactions.csv` | 44,341 synthetic stored-card transactions for 30 merchants over 90 days |
 | `merchant_profiles.csv` | Merchant type, region and size |
 | `merchant_answer_key.csv` | The 51 planted decline patterns per merchant, with revenue ranking and risk flags; 4 merchants are clean |
@@ -29,6 +30,7 @@ No cardholder, merchant or company data is included.
 | `evidence_check.py` | The evidence check used by variant E, and an offline mode for checking saved outputs |
 | `results/variant_E/` | Variant E scores per run and a summary; `cardholder_keyword_check.py` compares cardholder messages of D and E |
 | `score_decline_benchmark.py` | Baselines (variant A), answer parsing, scoring, merchant scoring, averaging over runs, expert agreement |
+| `score_cardholder_leakage.py` | Flags cardholder messages that reveal the decline reason, builds the review workbook and scores the reviewed workbook (`results/leakage_results.md`) |
 | `raw/` | Every model output from the three runs of each variant, with latency and token counts |
 | `results/` | Scores per run and averaged over runs (`results/averaged_results.md`) |
 | `explanation_review_sample.csv` | The manual review of 90 sampled explanations reported in Section 7.3 |
@@ -76,6 +78,7 @@ for r in 1 2 3; do
 done
 python score_decline_benchmark.py average-runs --results results
 python score_decline_benchmark.py agreement --key benchmark_scenarios_answer_key.csv --workbook expert/expert_labels.xlsx --out expert
+python score_cardholder_leakage.py score --raw raw --review expert/leakage_review_reviewed.xlsx --out results/leakage_results.md
 ```
 
 ### 2. Run the models again
@@ -146,6 +149,7 @@ python make_expert_workbook.py . decline_kb_schema.sql decline_kb_seed.sql Decli
   Visa raised the limit from 15 to 20 on 25 May 2025. The 40 retry-limit scenarios have 15 to 24 earlier attempts, so half are
   beyond the limit and half are close to it but still allowed.
 - **Expert files.** In both workbooks the author's first name in two instruction lines is replaced with "the author"; the expert's answers and times are unchanged.
+- **Cardholder-message leakage.** A message counts as a leak if it discloses or hints at the specific decline reason (funds or balance, a limit, a restriction or hold, a security or fraud review, a lost or stolen card, or a cancelled payment). Fixed rules in `score_cardholder_leakage.py` flagged 535 of the 3,582 messages of variants B, C and D (132 distinct texts); a language model proposed a label for each flagged text and for a random sample of 100 unflagged texts, and the author reviewed every label. All flagged texts were confirmed and 4 sampled texts were leaks the rules missed, so the counts slightly understate leakage. `results/variant_E/cardholder_keyword_check.py` is a separate, broader rule used only to compare D and E.
 - **Hallucination flags** are automated and only detect codes that do not exist on the scenario's network.
   Misreadings of real codes appear as category errors instead.
 - **Card-network documentation changes.** The knowledge base is a snapshot of public sources as of 2026; each code links to its source.
