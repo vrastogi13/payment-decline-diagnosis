@@ -156,6 +156,7 @@ python make_expert_workbook.py . decline_kb_schema.sql decline_kb_seed.sql Decli
 
 ## Versions
 
+- **v1.2** adds the reviewed cardholder-message leakage count: `score_cardholder_leakage.py`, the review workbook `expert/leakage_review_reviewed.xlsx` and `results/leakage_results.md`. No other result changes.
 - **v1.1** adds the evidence check and variant E, and restores `benchmark_scenarios_answer_key.csv`: in v1.0 a
   spreadsheet save had removed the leading zeros of 81 response codes (05 became 5) and trailing zeros in the amount column.
   Variants A to D were run on the intact file, and the scorer reads both forms identically, so no published score changes.
@@ -165,8 +166,8 @@ python make_expert_workbook.py . decline_kb_schema.sql decline_kb_seed.sql Decli
 
 ```
 Rastogi, V. (2026). Agentic AI for Payment Decline Diagnosis: What the Agent Needs, and What It Still Misses.
-Data and code: https://github.com/vrastogi13/payment-decline-diagnosis, archived at Zenodo: https://doi.org/10.5281/zenodo.24328509 (all versions; v1.1 is
-https://doi.org/10.5281/zenodo.24487924)
+Data and code: https://github.com/vrastogi13/payment-decline-diagnosis, archived at Zenodo: https://doi.org/10.5281/zenodo.24328509 (all versions; v1.2 is
+https://doi.org/10.5281/zenodo.24836371)
 ```
 
 ## License
